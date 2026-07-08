@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Registro de paros · drwch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --graphite:#181b20; --ink:#20242b; --muted:#5c656f; --faint:#8a929c;
+    --paper:#eef0ec; --card:#ffffff; --line:#dcdfd8;
+    --amber:#df8318; --amber-deep:#b8650c; --teal:#2f9187; --green:#2e9e6b; --red:#c9463d;
+    --field:#f6f7f4; --radius:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Archivo',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.4}
+  .app{max-width:520px;margin:0 auto;padding:12px 14px 28px;min-height:100vh}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;flex-direction:column}
+  .brand .mark{font-weight:800;font-size:17px;letter-spacing:.3px}
+  .brand .mark b{color:var(--amber)}
+  .brand .ttl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);margin-top:1px}
+  .netdot{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)}
+  .netdot .d{width:9px;height:9px;border-radius:50%;background:var(--green)}
+  .netdot.off .d{background:var(--red)}
+
+  h1{font-size:19px;font-weight:800;letter-spacing:-.3px;margin-bottom:2px}
+  .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.03);display:grid;grid-template-columns:1fr 1fr;gap:11px 12px;align-items:start}
+  .span2{grid-column:1 / -1}
+  .ncrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ncseg{flex:0 0 150px}
+  #ncWrap{flex:1;min-width:190px}
+
+  label.f{display:block;font-size:13px;font-weight:700;margin:0 0 4px}
+  .field{margin-bottom:0}
+  .field:last-child{margin-bottom:0}
+
+  select,input[type=text],input[type=number],input[type=date],input[type=time],textarea{
+    width:100%;font-family:'Archivo',sans-serif;font-size:16px;color:var(--ink);
+    background:var(--field);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:11px 12px;appearance:none;-webkit-appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%235c656f' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;padding-right:38px;
+  }
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--amber)}
+  textarea{min-height:52px;resize:vertical}
+
+  /* Segmented (turno) */
+  .seg{display:flex;gap:8px}
+  .seg button{
+    flex:1;font-family:'Archivo';font-size:15px;font-weight:600;padding:13px 4px;
+    background:var(--field);border:1.5px solid var(--line);border-radius:var(--radius);color:var(--muted);cursor:pointer;
+  }
+  .seg button.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
+
+  /* Duración */
+  .dur{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+  .dur .minwrap{flex:1;position:relative;display:flex;align-items:center}
+  .dur input{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;padding:10px 8px}
+  .dur .u{position:absolute;right:12px;font-size:12px;color:var(--faint);font-family:'IBM Plex Mono',monospace;pointer-events:none}
+  .stepbtn{width:50px;font-size:22px;font-weight:600;background:var(--field);border:1.5px solid var(--line);border-radius:var(--radius);color:var(--ink);cursor:pointer}
+  .quick{display:flex;gap:8px;flex-wrap:wrap}
+  .quick button{
+    flex:1;min-width:60px;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;
+    padding:11px 4px;background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);color:var(--amber-deep);cursor:pointer;
+  }
+  .quick button.crono{color:var(--muted);flex:1.6}
+  .quick button.crono.run{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+
+  .adv{margin-top:2px}
+  .qty{display:flex;gap:8px}
+  .qty input{flex:1}
+  .qty select{flex:0 0 150px}
+
+  .adv summary{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);cursor:pointer;list-style:none;padding:6px 0}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary::before{content:"▸ ";color:var(--amber-deep)}
+  .adv[open] summary::before{content:"▾ "}
+  .adv .row2{display:flex;gap:10px}
+  .adv .row2 .field{flex:1}
+
+  /* Submit */
+  .submit{
+    width:100%;margin-top:4px;font-family:'Archivo';font-size:18px;font-weight:700;
+    padding:15px;background:var(--amber);color:#1a1205;border:none;border-radius:12px;cursor:pointer;
+  }
+  .submit:active{background:var(--amber-deep);color:#fff}
+  .submit:disabled{opacity:.55}
+
+  /* Footer status */
+  .status{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px;color:var(--muted)}
+  .status .cnt b{color:var(--ink);font-family:'IBM Plex Mono',monospace}
+  .status a{color:var(--amber-deep);text-decoration:none;font-weight:600}
+  .pending{margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--red);display:none}
+  .pending.show{display:block}
+  .pending button{margin-left:8px;font-size:11px;padding:3px 8px;border:1px solid var(--red);background:#fff;color:var(--red);border-radius:5px;cursor:pointer}
+
+  .brandfoot{margin-top:24px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--faint);letter-spacing:.5px}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);
+    background:var(--graphite);color:#fff;padding:14px 22px;border-radius:10px;font-weight:600;font-size:15px;
+    display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:50;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.ok .ic{color:#5fd39a} .toast.warn{background:#7a4a12} .toast.err{background:#7a2620}
+  .toast .ic{font-size:18px}
+
+  .setup{background:#fff4e2;border:1px solid #f0c98a;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#8a5a12;display:none}
+  .setup.show{display:block}
+  .setup code{font-family:'IBM Plex Mono',monospace;font-size:12px;background:#fbe6c6;padding:1px 5px;border-radius:3px}
+
+  @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="mark">drwch<b>.</b></span>
+      <span class="ttl">Registro de paros</span>
+    </div>
+    <div class="netdot" id="netdot"><span class="d"></span><span id="nettxt">En línea</span></div>
+  </header>
+
+  <h1>Registrar un paro</h1>
+  <div class="sub">Elegí, tocá <b>Registrar</b> y listo. Queda guardado al instante.</div>
+
+  <div class="setup" id="setup">
+    ⚠ Falta conectar la hoja. Pegá la URL de tu Apps Script en <code>WEBHOOK_URL</code> dentro del archivo.
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label class="f" for="linea">Línea / Equipo</label>
+      <select id="linea"></select>
+    </div>
+    <div class="field">
+      <label class="f">Turno</label>
+      <div class="seg" id="turnoSeg"></div>
+    </div>
+
+    <div class="field span2">
+      <label class="f" for="causa">Causa del paro (tipificada)</label>
+      <select id="causa"></select>
+    </div>
+
+    <div class="field span2">
+      <label class="f">Duración</label>
+      <div class="dur">
+        <button class="stepbtn" data-add="-5" type="button">−</button>
+        <div class="minwrap">
+          <input type="number" id="min" value="0" min="0" step="1" inputmode="numeric">
+          <span class="u">min</span>
+        </div>
+        <button class="stepbtn" data-add="5" type="button">+</button>
+      </div>
+      <div class="quick">
+        <button data-add="5" type="button">+5</button>
+        <button data-add="15" type="button">+15</button>
+        <button data-add="30" type="button">+30</button>
+        <button data-add="60" type="button">+60</button>
+        <button class="crono" id="crono" type="button">▶ Cronómetro</button>
+      </div>
+    </div>
+
+    <div class="field span2">
+      <label class="f">¿Generó material no conforme?</label>
+      <div class="ncrow">
+        <div class="seg ncseg" id="ncSeg">
+          <button type="button" data-nc="No" class="on">No</button>
+          <button type="button" data-nc="Sí">Sí</button>
+        </div>
+        <div class="qty" id="ncWrap" style="display:none">
+          <input type="number" id="cantNC" value="0" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+          <select id="unidad">
+            <option value="u">Unidades (u)</option>
+            <option value="t">Toneladas (t)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field"><label class="f" for="fecha">Fecha</label><input type="date" id="fecha"></div>
+    <div class="field"><label class="f" for="hora">Hora</label><input type="time" id="hora"></div>
+
+    <div class="field"><label class="f" for="operador">Operador</label><input type="text" id="operador" placeholder="Nombre (se recuerda)" maxlength="40"></div>
+    <div class="field"><label class="f" for="comentario">Comentario</label><textarea id="comentario" placeholder="Obligatorio: Descripción breve del evento" maxlength="160"></textarea></div>
+
+    <button class="submit span2" id="submit">Registrar paro</button>
+  </div>
+
+  <div class="status">
+    <span class="cnt">Registrados hoy: <b id="count">0</b></span>
+    <a id="verHoja" href="#" target="_blank" rel="noopener" style="display:none">Ver planilla ↗</a>
+  </div>
+  <div class="pending" id="pending">
+    <span id="pendtxt"></span>
+    <button id="retry" type="button">Reintentar</button>
+  </div>
+
+  <div class="brandfoot">drwch — reducción de costos industriales</div>
+</div>
+
+<div class="toast" id="toast"><span class="ic" id="toastic">✓</span><span id="toasttxt">Guardado</span></div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN — editá estas listas según tu planta
+   ============================================================ */
+const CONFIG = {
+  // Pegá aquí la URL de tu Apps Script (termina en /exec). Ver instrucciones.
+  WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbzMserQ-AwQ8i4UQTlGERXTnwPNg5CutlfS9FP5zX0HOw9Ueez_Rsdn1zf-sVJn3o9Hmw/exec",
+  // Opcional: link a la hoja de Google para el botón "Ver planilla"
+  SHEET_VIEW_URL: "",
+  // Líneas o equipos de la planta
+  LINEAS: ["Línea 1","Línea 2","Línea 3","Envasado","Empaque"],
+  // Catálogo OEE de paros tipificados — agrupado por categoría.
+  // cat = etiqueta de categoría (U,T,S,R1..R4,Q) · items = [código, descripción, etiqueta]
+  // (La "Caja negra" 9001 es un residuo calculado; no la registra el operador.)
+  CATALOGO: [
+    {cat:"U",  nombre:"Paro planificado", items:[
+      ["1001","Feriado / cierre colectivo / paro corporativo","DT_Plan_Holiday"],
+      ["1002","Mantenimiento mayor planificado (overhaul)","DT_Plan_Overhaul"],
+      ["1003","Evento programado de planta (mejora/TQM/inventario)","DT_Plan_Event"]
+    ]},
+    {cat:"T",  nombre:"Falta de pedidos", items:[
+      ["2001","Falta de pedidos","DT_Lack_Orders"],
+      ["2002","Exceso de inventario (sobrestock)","DT_Over_Stock"],
+      ["2003","Pull: nivel máximo de WIP alcanzado","DT_Pull_System"]
+    ]},
+    {cat:"S",  nombre:"Pérdidas por paro (tiempo muerto)", items:[
+      ["3001","Mantenimiento preventivo","DT_Prev_Maint"],
+      ["3002","Mantenimiento correctivo","DT_Corr_Maint"],
+      ["3003","Limpieza de máquina / equipo","DT_Cleaning"],
+      ["3004","Mantenimiento de proceso","DT_Process_Maint"],
+      ["3005","Reducción de carga por pico eléctrico","DT_Peak_Power"],
+      ["3006","Falla de servicios auxiliares (aire/agua/vapor/gas)","DT_Utility_Fail"],
+      ["3007","Falla o corte de energía eléctrica","DT_Power_Fail"],
+      ["3008","Falta de operador","DT_No_Operator"]
+    ]},
+    {cat:"R1", nombre:"Pérdidas organizativas", items:[
+      ["4001","Espera de materia prima / material","DT_Wait_Material"],
+      ["4002","Espera de orden / programa de producción","DT_Wait_Order"],
+      ["4003","Espera de autorización / decisión","DT_Wait_Authorization"],
+      ["4004","Espera de herramienta / utillaje","DT_Wait_Tooling"],
+      ["4005","Espera de transporte interno / logística","DT_Wait_Transport"],
+      ["4006","Espera de liberación / inspección de calidad","DT_Wait_Quality"],
+      ["4007","Espera de empaque / material de empaque","DT_Wait_Packing"],
+      ["4008","Capacitación / entrenamiento","DT_Training"],
+      ["4009","Reunión (incluye arranque de turno)","DT_Meeting"],
+      ["4010","Prueba / ensayo programado","DT_Trial"]
+    ]},
+    {cat:"R2", nombre:"Pérdidas técnicas", items:[
+      ["5001","Avería / falla mecánica","DT_Break_Mech"],
+      ["5002","Falla eléctrica / de control","DT_Break_Elec"],
+      ["5003","Falla de instrumentación / sensores","DT_Break_Instr"],
+      ["5004","Espera de mantenimiento (técnico)","DT_Wait_Maint"]
+    ]},
+    {cat:"R3", nombre:"Pérdidas de eficiencia registradas", items:[
+      ["6001","Cambio de producto / formato (setup)","DT_Change_Over"],
+      ["6002","Cambio de herramienta / molde / utillaje","DT_Tool_Change"],
+      ["6003","Arranque o parada de equipo / línea","DT_Start_Stop"],
+      ["6004","Dificultades de producción / ajuste inicial","DT_Prod_Difficulty"],
+      ["6005","Ajuste de proceso / parámetros","DT_Process_Adjust"],
+      ["6006","Ajuste de ciclo","DT_Cycle_Adjust"],
+      ["6007","Acciones de SPC / control en línea","DT_SPC"],
+      ["6008","Carga / alimentación de material","DT_Loading"],
+      ["6009","Atasco o rotura de material en proceso","DT_Jam_Break"],
+      ["6010","Microparos / pequeñas detenciones","DT_Micro_Stops"],
+      ["6011","Espera del técnico de proceso","DT_Wait_Technician"]
+    ]},
+    {cat:"R4", nombre:"Pérdidas de velocidad", items:[
+      ["7001","Velocidad reducida vs. estándar","DT_Speed_Loss"],
+      ["7002","Velocidad reducida por calidad/material/equipo","DT_Speed_Reduced"]
+    ]},
+    {cat:"Q",  nombre:"Pérdidas de calidad", items:[
+      ["8001","Producto no conforme / rechazo (scrap)","DT_Reject_Scrap"],
+      ["8002","Reproceso / retrabajo","DT_Rework"],
+      ["8003","Producto perdido en arranque / ajuste","DT_Startup_Loss"]
+    ]}
+  ],
+  // Turnos
+  TURNOS: ["A","B","C"]
+};
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const LS = { queue:'drwch_paros_queue', count:'drwch_paros_count', linea:'drwch_last_linea',
+             turno:'drwch_last_turno', operador:'drwch_operador' };
+
+// ---- Poblar controles ----
+function fill(sel, arr){ sel.innerHTML = arr.map(v=>`<option value="${v}">${v}</option>`).join(''); }
+fill($('#linea'), CONFIG.LINEAS);
+// Causa: desplegable agrupado por categoría; una sola selección muestra "CÓDIGO · Descripción"
+const DESC={}, CATOF={}, CATNAME={}, TAGOF={};
+$('#causa').innerHTML = CONFIG.CATALOGO.map(function(g){
+  const opts = g.items.map(function(it){
+    const code=it[0], desc=it[1], tag=it[2];
+    DESC[code]=desc; CATOF[code]=g.cat; CATNAME[code]=g.nombre; TAGOF[code]=tag;
+    return `<option value="${code}">${code} · ${desc}</option>`;
+  }).join('');
+  return `<optgroup label="${g.cat} · ${g.nombre}">${opts}</optgroup>`;
+}).join('');
+$('#turnoSeg').innerHTML = CONFIG.TURNOS.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join('');
+
+// Recordar últimos usados
+$('#linea').value = localStorage.getItem(LS.linea) || CONFIG.LINEAS[0];
+$('#operador').value = localStorage.getItem(LS.operador) || '';
+
+// Turno sugerido por hora
+function turnoSugerido(){
+  const h = new Date().getHours();
+  if(CONFIG.TURNOS.length===3){ if(h>=6&&h<14) return CONFIG.TURNOS[0]; if(h>=14&&h<22) return CONFIG.TURNOS[1]; return CONFIG.TURNOS[2]; }
+  return localStorage.getItem(LS.turno) || CONFIG.TURNOS[0];
+}
+let turno = localStorage.getItem(LS.turno) || turnoSugerido();
+function paintTurno(){ document.querySelectorAll('#turnoSeg button').forEach(b=>b.classList.toggle('on', b.dataset.t===turno)); }
+document.querySelectorAll('#turnoSeg button').forEach(b=> b.onclick = ()=>{ turno=b.dataset.t; paintTurno(); });
+paintTurno();
+
+// (Sin campo "Otra": el catálogo cubre todas las categorías; el detalle específico va en Comentario.)
+
+// Calidad: material no conforme (Sí/No revela cantidad + unidad)
+let nc='No';
+function paintNc(){ document.querySelectorAll('#ncSeg button').forEach(b=>b.classList.toggle('on', b.dataset.nc===nc)); }
+document.querySelectorAll('#ncSeg button').forEach(b=> b.onclick = ()=>{
+  nc=b.dataset.nc; paintNc();
+  $('#ncWrap').style.display = (nc==='Sí')?'flex':'none';
+  if(nc==='No'){ $('#cantNC').value=0; }
+});
+paintNc();
+
+// Fecha/hora por defecto
+function nowParts(){ const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  return { f:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`, h:`${p(d.getHours())}:${p(d.getMinutes())}` }; }
+function resetDateTime(){ const n=nowParts(); $('#fecha').value=n.f; $('#hora').value=n.h; }
+resetDateTime();
+
+// Duración: pasos y quick
+document.querySelectorAll('[data-add]').forEach(b=>{
+  b.onclick = ()=>{ const cur=parseInt($('#min').value)||0; $('#min').value=Math.max(0, cur + parseInt(b.dataset.add)); };
+});
+
+// Cronómetro
+let cronoStart=null, cronoInt=null;
+$('#crono').onclick = ()=>{
+  const btn=$('#crono');
+  if(!cronoStart){
+    cronoStart=Date.now(); btn.classList.add('run');
+    cronoInt=setInterval(()=>{ const s=Math.floor((Date.now()-cronoStart)/1000);
+      btn.textContent=`⏸ ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; },500);
+  } else {
+    clearInterval(cronoInt);
+    const mins=Math.max(1, Math.round((Date.now()-cronoStart)/60000));
+    $('#min').value=mins; cronoStart=null; btn.classList.remove('run'); btn.textContent='▶ Cronómetro';
+  }
+};
+
+// ---- Estado de red ----
+function paintNet(){ const on=navigator.onLine; $('#netdot').classList.toggle('off',!on); $('#nettxt').textContent=on?'En línea':'Sin conexión'; }
+window.addEventListener('online', ()=>{ paintNet(); flushQueue(); });
+window.addEventListener('offline', paintNet);
+paintNet();
+
+// ---- Contador diario ----
+function todayKey(){ return nowParts().f; }
+function getCount(){ try{ const c=JSON.parse(localStorage.getItem(LS.count)||'{}'); return (c.date===todayKey())?c.n:0; }catch(e){ return 0; } }
+function setCount(n){ localStorage.setItem(LS.count, JSON.stringify({date:todayKey(), n})); $('#count').textContent=n; }
+$('#count').textContent = getCount();
+
+// ---- Cola offline ----
+function getQueue(){ try{ return JSON.parse(localStorage.getItem(LS.queue)||'[]'); }catch(e){ return []; } }
+function setQueue(q){ localStorage.setItem(LS.queue, JSON.stringify(q)); paintPending(); }
+function paintPending(){ const q=getQueue(); const el=$('#pending');
+  if(q.length){ el.classList.add('show'); $('#pendtxt').textContent=`${q.length} registro(s) pendiente(s) de enviar`; }
+  else el.classList.remove('show'); }
+$('#retry').onclick = flushQueue;
+
+// ---- Envío por JSONP (sin problemas de CORS, con confirmación real del servidor) ----
+function sendJSONP(params){
+  return new Promise((resolve,reject)=>{
+    if(!CONFIG.WEBHOOK_URL || CONFIG.WEBHOOK_URL.indexOf('PEGA_AQUI')===0){ reject('sin-config'); return; }
+    const cb='cb_'+Date.now()+'_'+Math.floor(Math.random()*10000);
+    let s;
+    const to=setTimeout(()=>{ cleanup(); reject('timeout'); }, 10000);
+    function cleanup(){ clearTimeout(to); try{ delete window[cb]; }catch(e){} if(s&&s.parentNode) s.parentNode.removeChild(s); }
+    window[cb]=(res)=>{ cleanup(); (res&&res.ok)?resolve(res):reject((res&&res.error)||'error'); };
+    const q=Object.keys(params).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(params[k])).join('&');
+    s=document.createElement('script');
+    s.src=CONFIG.WEBHOOK_URL+'?callback='+cb+'&'+q;
+    s.onerror=()=>{ cleanup(); reject('red'); };
+    document.body.appendChild(s);
+  });
+}
+
+async function flushQueue(){
+  let q=getQueue(); if(!q.length) return;
+  const rest=[];
+  for(const item of q){
+    try{ await sendJSONP(item); }
+    catch(e){ rest.push(item); }
+  }
+  setQueue(rest);
+  if(!rest.length) toast('ok','Pendientes enviados ✓');
+}
+
+// ---- Toast ----
+let toastT;
+function toast(kind, msg){
+  const t=$('#toast'); t.className='toast '+kind+' show';
+  $('#toastic').textContent = kind==='ok'?'✓':(kind==='warn'?'⚠':'✕');
+  $('#toasttxt').textContent=msg;
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ---- Registrar ----
+$('#submit').onclick = async ()=>{
+  const codigo = $('#causa').value;
+  const causa = DESC[codigo] || codigo;
+  const min = parseInt($('#min').value)||0;
+  if(min<=0){ toast('warn','Indicá la duración en minutos'); return; }
+  const comentario = $('#comentario').value.trim();
+  if(!comentario){ toast('warn','Escribí una descripción breve del evento'); return; }
+
+  const entry = {
+    fecha: $('#fecha').value || nowParts().f,
+    hora:  $('#hora').value  || nowParts().h,
+    linea: $('#linea').value,
+    codigo: codigo,
+    categoria: CATOF[codigo] || '',
+    causa: causa,
+    min:   min,
+    noconforme: nc,
+    cantnc: nc==='Sí' ? (parseFloat($('#cantNC').value)||0) : 0,
+    unidad: nc==='Sí' ? $('#unidad').value : '',
+    turno: turno,
+    operador: $('#operador').value.trim(),
+    comentario: comentario
+  };
+
+  // recordar preferencias
+  localStorage.setItem(LS.linea, entry.linea);
+  localStorage.setItem(LS.turno, turno);
+  localStorage.setItem(LS.operador, entry.operador);
+
+  const btn=$('#submit'); btn.disabled=true; btn.textContent='Enviando…';
+
+  try{
+    await sendJSONP(entry);
+    setCount(getCount()+1);
+    toast('ok','Paro registrado ✓');
+    resetForm();
+  }catch(e){
+    if(e==='sin-config'){ toast('err','Falta conectar la hoja'); $('#setup').classList.add('show'); }
+    else{
+      // guardar local y avisar — no se pierde nada
+      const q=getQueue(); q.push(entry); setQueue(q);
+      setCount(getCount()+1);
+      toast('warn','Guardado local — se enviará al reconectar');
+      resetForm();
+    }
+  }finally{
+    btn.disabled=false; btn.textContent='Registrar paro';
+  }
+};
+
+function resetForm(){
+  $('#min').value=0; $('#comentario').value=''; $('#causa').selectedIndex=0;
+  nc='No'; paintNc(); $('#ncWrap').style.display='none'; $('#cantNC').value=0;
+  if(cronoStart){ clearInterval(cronoInt); cronoStart=null; $('#crono').classList.remove('run'); $('#crono').textContent='▶ Cronómetro'; }
+  resetDateTime();
+}
+
+// ---- Init extras ----
+if(CONFIG.SHEET_VIEW_URL){ const a=$('#verHoja'); a.href=CONFIG.SHEET_VIEW_URL; a.style.display='inline'; }
+if(!CONFIG.WEBHOOK_URL || CONFIG.WEBHOOK_URL.indexOf('PEGA_AQUI')===0){ $('#setup').classList.add('show'); }
+paintPending();
+flushQueue(); // intenta enviar pendientes al abrir
+</script>
+</body>
+</html>
